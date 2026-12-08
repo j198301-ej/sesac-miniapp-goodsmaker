@@ -2,6 +2,7 @@
 # 실행: uv run streamlit run app.py
 # "바꿀 자리" 주석 세 곳을 내 주제에 맞게 바꿉니다.
 import os
+from pathlib import Path
 
 import requests
 import streamlit as st
@@ -31,6 +32,22 @@ TEMPERATURE = 0.3  # 같은 입력에 답이 얼마나 일관되게 나오는지
 MAX_TOKENS = 2000  # Solar 답변 길이의 상한
 
 KEY_HELP = ".env 파일에 UPSTAGE_API_KEY=키 한 줄을 적고 저장합니다. 배포한 앱은 Streamlit Secrets 에 같은 이름으로 넣습니다."
+
+
+def build_product_idea(product_type, custom_product_type, additional_idea):
+    if not product_type:
+        return ""
+    selected_product_type = custom_product_type.strip() if product_type == "기타 직접 입력" else product_type
+    product_idea = f"굿즈 종류: {selected_product_type}"
+    if additional_idea.strip():
+        product_idea += f"\n추가 아이디어: {additional_idea.strip()}"
+    return product_idea
+
+
+def build_known_conditions(quantity_range, other_conditions):
+    if quantity_range:
+        return f"수량: {quantity_range}\n기타 제작 조건: {other_conditions.strip()}"
+    return other_conditions.strip()
 
 
 # 바꿀 자리: 기능 함수 두 자리. 기능 1 은 굿즈 제작 의뢰서 작성입니다. 기능 2 는 같은 모양으로 이 아래에 만듭니다
@@ -125,65 +142,117 @@ def run_feature(feature, *inputs):
 load_dotenv(".env", override=True)  # 화면을 다시 그릴 때마다 .env 를 다시 읽습니다
 
 # 바꿀 자리: 화면 글(탭 제목, 제목, 설명, 입력 칸 이름, 버튼 글자, 안내 문장)
-st.set_page_config(page_title="반려동물 굿즈 제작 의뢰서")
-st.title("반려동물 굿즈 제작 의뢰서")
-st.write("굿즈 아이디어와 반려동물의 특징, 제작 조건을 입력하면 첫 제작 의뢰서로 정리합니다.")
+st.set_page_config(page_title="굿즈 제작 도우미 · DoSUM", layout="wide")
+st.markdown(
+    """
+    <style>
+    :root { --ivory:#f1efe7; --paper:#faf9f4; --charcoal:#2d332e; --muted:#6d746d;
+            --sage:#788d79; --forest:#294b3a; --pale:#dce4d8; --line:#d8d9cf; }
+    .stApp { background:var(--ivory); color:var(--charcoal); }
+    [data-testid="stMainBlockContainer"] { max-width:1120px; padding:5.5rem 2.2rem 3.5rem; }
+    h1,h2,h3,p,label { color:var(--charcoal); }
+    .brand-kicker { color:var(--forest); font-size:.75rem; letter-spacing:.12em; font-weight:700; }
+    .hero-title { font-size:clamp(2.1rem,4vw,3.35rem); line-height:1.08; letter-spacing:-.045em; margin:.35rem 0 .45rem; }
+    .hero-copy,.muted-copy { color:var(--muted); line-height:1.7; }
+    .origin-row { display:flex; align-items:center; gap:1rem; margin:.45rem 0 1rem; }
+    .origin-row [data-testid="stImage"] img { width:76px; height:76px; object-fit:cover; border-radius:14px; }
+    .origin-label { color:var(--forest); font-size:.7rem; letter-spacing:.1em; font-weight:700; margin-bottom:.25rem; }
+    .origin-copy { color:var(--muted); line-height:1.5; margin:0; }
+    .eyebrow { color:var(--forest); font-size:.77rem; font-weight:700; letter-spacing:.12em; }
+    div[data-testid="stVerticalBlockBorderWrapper"] { background:var(--paper); border-color:var(--line); border-radius:18px; }
+    div[data-testid="stImage"] img { border-radius:18px; }
+    .sample-title { font-size:1.35rem; font-weight:700; margin:.2rem 0 .45rem; }
+    .sample-badge { display:inline-block; background:var(--pale); color:var(--forest); padding:.28rem .65rem; border-radius:99px; font-size:.76rem; font-weight:700; }
+    div.stButton > button { border-radius:999px; min-height:2.8rem; font-weight:650; }
+    div.stButton > button[kind="primary"] { background:var(--forest); border-color:var(--forest); }
+    div.stButton > button[kind="primary"]:hover { background:#203e30; border-color:#203e30; }
+    a[data-testid="stLinkButton"] { border-radius:999px; }
+    @media (max-width:700px) {
+      [data-testid="stMainBlockContainer"] { padding:4.5rem 1rem 2.5rem; }
+      .origin-row { align-items:flex-start; }
+      .origin-row [data-testid="stImage"] img { width:64px; height:64px; }
+    }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+st.markdown('<div class="brand-kicker">DoSUM · 도섬</div>', unsafe_allow_html=True)
+st.markdown('<h1 class="hero-title">굿즈 제작 도우미</h1>', unsafe_allow_html=True)
+st.markdown(
+    '<p class="hero-copy">상품기획자의 첫 제작 의뢰서와 미정 조건 확인 질문을 돕습니다.</p>',
+    unsafe_allow_html=True,
+)
+origin_image, origin_text = st.columns([.12, .88], vertical_alignment="center")
+with origin_image:
+    st.image(Path(__file__).resolve().parent / "assets" / "kakkung.jpg", caption=None, width=76)
+with origin_text:
+    st.markdown('<div class="origin-label">기획 배경</div><p class="origin-copy">까꿍이의 모습을 굿즈로 간직하고 싶은 마음에서 시작했습니다.</p>', unsafe_allow_html=True)
 if not os.getenv("UPSTAGE_API_KEY"):
     st.warning("API 키가 없습니다. " + KEY_HELP)
+st.divider()
 
-product_type = st.selectbox(
-    "굿즈 종류",
-    ["아크릴 키링", "파우치", "스티커", "그립톡(스마트톡)", "기타 직접 입력"],
-    index=None,
-    placeholder="굿즈 종류를 선택해 주세요",
-)
-custom_product_type = ""
-if product_type == "기타 직접 입력":
-    custom_product_type = st.text_input(
-        "굿즈 종류 직접 입력",
-        placeholder="예: 자수 배지",
+st.header("제작 아이디어 입력")
+st.markdown('<p class="muted-copy">아는 내용부터 적어 주세요. 선택한 수량 범위는 그대로 전달되며, 정하지 않은 제작 조건은 결과에서 ‘미정’으로 표시됩니다.</p>', unsafe_allow_html=True)
+left, right = st.columns(2, gap="large")
+with left:
+    st.subheader("1. 굿즈와 수량")
+    product_type = st.selectbox(
+        "만들고 싶은 굿즈",
+        ["아크릴 키링", "파우치", "스티커", "그립톡(스마트톡)", "기타 직접 입력"],
+        index=None,
+        placeholder="굿즈 종류를 선택해 주세요",
+        help="기타를 고르면 원하는 종류를 직접 적을 수 있습니다.",
     )
-additional_idea = st.text_input(
-    "추가 아이디어",
-    placeholder="예: 반려견 사진을 활용하고 이름을 함께 넣고 싶어요.",
-)
-product_idea = ""
-if product_type:
-    selected_product_type = custom_product_type.strip() if product_type == "기타 직접 입력" else product_type
-    product_idea = f"굿즈 종류: {selected_product_type}"
-    if additional_idea.strip():
-        product_idea += f"\n추가 아이디어: {additional_idea.strip()}"
-photo_description = st.text_area(
-    "참고 사진 설명",
-    placeholder="예: 한쪽으로 살짝 기운 귀와 눈 주변의 짙은 털이 보입니다.",
-)
-uploaded_photo = st.file_uploader(
-    "참고 사진 업로드",
-    type=["jpg", "jpeg", "png"],
-    accept_multiple_files=False,
-    help="사진은 화면 미리보기용이며 Solar에 전송하지 않습니다. 사진 속 특징은 글로도 적어 주세요.",
-)
-if uploaded_photo is not None:
-    st.image(uploaded_photo, caption="업로드한 참고 사진", width=300)
-key_features = st.text_area(
-    "꼭 살리고 싶은 반려동물의 특징",
-    placeholder="예: 기운 귀와 눈 주변의 짙은 털",
-)
-desired_mood = st.text_input(
-    "원하는 분위기",
-    placeholder="예: 따뜻하고 귀여운 분위기",
-)
-quantity_range = st.selectbox(
-    "수량",
-    ["2개 이하", "3~49개", "50개 이상", "아직 미정"],
-    index=None,
-    placeholder="수량 범위를 선택해 주세요",
-)
+    custom_product_type = ""
+    if product_type == "기타 직접 입력":
+        custom_product_type = st.text_input(
+            "굿즈 종류 직접 입력",
+            placeholder="예: 자수 배지",
+        )
+    additional_idea = st.text_input(
+        "추가 아이디어",
+        placeholder="예: 반려견 사진을 활용하고 이름을 함께 넣고 싶어요.",
+    )
+    product_idea = build_product_idea(product_type, custom_product_type, additional_idea)
+    quantity_range = st.selectbox(
+        "예상 수량 범위",
+        ["2개 이하", "3~49개", "50개 이상", "아직 미정"],
+        index=None,
+        placeholder="수량 범위를 선택해 주세요",
+        help="정확한 개수를 입력하거나 추측하지 않고 선택한 범위 그대로 사용합니다.",
+    )
+
+with right:
+    st.subheader("2. 반려동물 설명")
+    photo_description = st.text_area(
+        "참고 사진에서 보이는 점 설명",
+        placeholder="예: 한쪽으로 살짝 기운 귀와 눈 주변의 짙은 털이 보입니다.",
+        help="사진을 AI가 보지는 않습니다. 직접 확인한 모습을 글로 적어 주세요.",
+    )
+    uploaded_photo = st.file_uploader(
+        "참고 사진 미리보기 (선택)",
+        type=["jpg", "jpeg", "png"],
+        accept_multiple_files=False,
+        help="JPG, JPEG, PNG 한 장을 화면에서 미리보기만 합니다. 사진은 저장하거나 Solar에 보내지 않습니다.",
+    )
+    if uploaded_photo is not None:
+        st.image(uploaded_photo, caption="업로드한 참고 사진 · 이 화면에서만 미리보기", width=300)
+    key_features = st.text_area(
+        "굿즈에 담고 싶은 특징",
+        placeholder="예: 기운 귀와 눈 주변의 짙은 털",
+    )
+    desired_mood = st.text_input(
+        "원하는 디자인 분위기",
+        placeholder="예: 따뜻하고 귀여운 분위기",
+    )
+
+st.subheader("3. 제작 조건")
 other_conditions = st.text_area(
     "알고 있는 제작 조건",
+    help="소재·크기·인쇄 방식·납기를 알고 있다면 적어 주세요. 비워 둔 항목은 미정으로 표시됩니다.",
     placeholder="예: 소재 아크릴, 크기 5cm, 인쇄 방식 UV 인쇄, 납기 8월 말",
 )
-known_conditions = f"수량: {quantity_range}\n기타 제작 조건: {other_conditions.strip()}" if quantity_range else other_conditions.strip()
+known_conditions = build_known_conditions(quantity_range, other_conditions)
 
 
 def missing_product_selection():
@@ -204,7 +273,8 @@ if st.button("첫 제작 의뢰서 만들기", type="primary"):
             known_conditions,
         )
         if answer:
-            st.write(answer)
+            st.markdown("### 첫 제작 의뢰서 결과")
+            st.markdown(answer)
 
 if st.button("미정 조건과 제작처 질문 확인"):
     if missing_product_selection():
@@ -223,4 +293,22 @@ if st.button("미정 조건과 제작처 질문 확인"):
             known_conditions,
         )
         if answer:
-            st.write(answer)
+            st.markdown("### 미정 조건과 제작처 질문 결과")
+            st.markdown(answer)
+
+st.divider()
+st.markdown('<p class="eyebrow">실무 활용 참고 사례</p>', unsafe_allow_html=True)
+with st.container(border=True):
+    sample_image, sample_info = st.columns([.85, 1.15], vertical_alignment="center")
+    with sample_image:
+        st.image(
+            "https://common.image.cf.marpple.co/files/u_1229156/2026/12/original/08b5cbfdceae4e63a0686b6c0e80a3bc74cecdeb1.png?q=92&w=1200&f=jpeg&bg=f6f6f6",
+            caption="DoSUM Shop 등록 상품 · MARPPLE SHOP 제작·배송",
+            use_container_width=True,
+        )
+    with sample_info:
+        st.markdown('<p class="eyebrow">DoSUM Shop · 참고 상품</p>', unsafe_allow_html=True)
+        st.markdown('<div class="sample-title">주문제작 캐릭터 키링</div>', unsafe_allow_html=True)
+        st.markdown('<span class="sample-badge">MARPPLE SHOP 제작·배송</span>', unsafe_allow_html=True)
+        st.write("실제 등록된 참고 사례입니다. 현재 AI 굿즈 제작 도우미와 DoSUM Shop의 주문·결제는 연동되어 있지 않습니다.")
+        st.link_button("DoSUM Shop 상품 보기", "https://marpple.shop/kr/DoSUM/products/26138997")

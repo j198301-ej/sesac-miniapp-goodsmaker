@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f1efe7">
+  <link rel="icon" href="data:,">
+  <title>굿즈 제작 도우미 — 프로젝트 발표</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ivory: #f1efe7;
+      --paper: #faf9f4;
+      --charcoal: #2d332e;
+      --muted: #6d746d;
+      --sage: #788d79;
+      --sage-dark: #506753;
+      --sage-pale: #dce4d8;
+      --sand: #e6e0d2;
+      --line: #d4d5ca;
+      --white: #fffefa;
+      font-family: Pretendard, "Noto Sans KR", "Malgun Gothic", sans-serif;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+    * { box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; margin: 0; }
+    body {
+      display: grid;
+      grid-template-rows: 1fr auto;
+      justify-items: center;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 20px 10px;
+      overflow: hidden;
+      color: var(--charcoal);
+      background: var(--ivory);
+    }
+    button, a { font: inherit; }
+    .deck {
+      position: relative;
+      width: min(calc(100vw - 40px), calc((100dvh - 72px) * 16 / 9));
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      background: var(--paper);
+      box-shadow: 0 16px 54px #26352a1c;
+      isolation: isolate;
+    }
+    .slide {
+      position: absolute;
+      inset: 0;
+      display: none;
+      overflow: hidden;
+      padding: 4.3% 5.2% 4.2%;
+      background: var(--paper);
+    }
+    .slide.active { display: flex; flex-direction: column; animation: settle 260ms ease-out both; }
+    .slide::before {
+      position: absolute;
+      z-index: -1;
+      top: -20%; right: -7%;
+      width: 36%; aspect-ratio: 1;
+      border: 1px solid #788d7926;
+      border-radius: 50%;
+      content: "";
+    }
+    .slide::after {
+      position: absolute;
+      z-index: -1;
+      top: -12%; right: -2%;
+      width: 25%; aspect-ratio: 1;
+      border: 1px solid #788d7918;
+      border-radius: 50%;
+      content: "";
+    }
+    @keyframes settle { from { opacity: .82; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+    .slide-head, .slide-foot { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+    .brand, .section-mark, .source { color: var(--muted); font-size: clamp(10px, .9vw, 14px); }
+    .brand { display: inline-flex; align-items: center; gap: 9px; font-weight: 700; letter-spacing: .02em; }
+    .brand-mark { display: inline-grid; width: 21px; height: 21px; place-items: center; border: 1px solid var(--sage); border-radius: 50%; color: var(--sage-dark); font-size: 12px; }
+    .section-mark { letter-spacing: .08em; }
+    .slide-body { flex: 1; min-height: 0; padding: 3.2% 0 2.2%; }
+    .slide-foot { margin-top: auto; padding-top: 1.2%; border-top: 1px solid var(--line); }
+    .source { font-size: clamp(9px, .78vw, 12px); }
+    .foot-tag { color: var(--sage-dark); font-size: clamp(9px, .8vw, 12px); font-weight: 700; }
+    .eyebrow { margin: 0 0 14px; color: var(--sage-dark); font-size: clamp(10px, .9vw, 14px); font-weight: 700; }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { margin-bottom: 17px; font-size: clamp(34px, 4.2vw, 64px); line-height: 1.08; letter-spacing: -.055em; font-weight: 720; }
+    h2 { margin-bottom: 8px; font-size: clamp(25px, 2.6vw, 40px); line-height: 1.12; letter-spacing: -.04em; font-weight: 720; }
+    h3 { margin-bottom: 8px; font-size: clamp(14px, 1.32vw, 20px); line-height: 1.25; }
+    .lead { max-width: 35em; margin-bottom: 0; color: var(--muted); font-size: clamp(14px, 1.42vw, 22px); line-height: 1.58; }
+    .small { color: var(--muted); font-size: clamp(10px, .95vw, 14px); line-height: 1.48; }
+    .tag { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 999px; color: var(--sage-dark); background: var(--sage-pale); font-size: clamp(10px, .86vw, 13px); font-weight: 700; white-space: nowrap; }
+    .rule { height: 1px; background: var(--line); }
+
+    /* 1 — Problem */
+    .problem-layout { display: grid; grid-template-columns: 1.02fr .98fr; gap: 6%; align-items: center; height: 100%; }
+    .problem-copy { padding-bottom: 3%; }
+    .problem-copy h1 { max-width: none; }
+    .audience-line { display: flex; align-items: flex-start; gap: 14px; margin-top: 28px; padding-top: 15px; border-top: 1px solid var(--line); }
+    .audience-line strong { min-width: 46px; color: var(--sage-dark); font-size: clamp(11px, 1vw, 15px); }
+    .audience-line span { color: var(--muted); font-size: clamp(12px, 1.05vw, 16px); line-height: 1.5; }
+    .brief-board { position: relative; display: flex; flex-direction: column; gap: 14px; padding: 7%; border: 1px solid var(--line); background: #f5f3eb; }
+    .board-label { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: clamp(10px, .9vw, 13px); }
+    .board-row { display: grid; grid-template-columns: 1fr 28px 1fr; align-items: center; gap: 8px; }
+    .board-side { min-height: 108px; padding: 14px; background: var(--white); }
+    .board-side b { display: block; margin-bottom: 10px; color: var(--sage-dark); font-size: clamp(11px, 1vw, 15px); }
+    .board-side span { display: block; color: var(--muted); font-size: clamp(11px, 1vw, 15px); line-height: 1.55; }
+    .board-arrow { color: var(--sage); text-align: center; font-size: 20px; }
+    .open-question { padding: 15px 17px; color: var(--charcoal); background: var(--sage-pale); font-size: clamp(12px, 1.13vw, 17px); line-height: 1.55; }
+    .open-question b { color: var(--sage-dark); }
+    .brand-motto { margin: 0; color: var(--sage-dark); font-size: clamp(10px, .9vw, 13px); font-weight: 700; letter-spacing: .01em; }
+
+    /* 2 — Solution */
+    .solution-title { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 2.6%; }
+    .solution-title .lead { max-width: 26em; font-size: clamp(12px, 1.1vw, 17px); }
+    .feature-list { display: grid; grid-template-columns: 1fr 1fr; gap: 2.6%; height: 69%; }
+    .feature { display: flex; flex-direction: column; min-height: 0; padding: 5.2%; border-top: 3px solid var(--sage); background: #f3f1e9; }
+    .feature:nth-child(2) { border-color: #9a9077; }
+    .feature-head { display: flex; justify-content: space-between; align-items: start; gap: 10px; margin-bottom: 6%; }
+    .feature-head .tag { background: var(--sage-pale); }
+    .feature:nth-child(2) .tag { color: #756a50; background: #e9e3d4; }
+    .io { display: grid; grid-template-columns: 1fr 20px 1fr; align-items: stretch; gap: 8px; margin-top: auto; }
+    .io-block { padding: 12px; background: var(--white); }
+    .io-block.input-block { border-left: 2px solid #c7cec1; background: var(--white); }
+    .io-block.output-block { border-left: 2px solid var(--sage); background: var(--sage-pale); }
+    .io-block .label { display: block; margin-bottom: 7px; color: var(--muted); font-size: clamp(9px, .78vw, 12px); }
+    .io-block p { margin: 0; font-size: clamp(11px, 1vw, 15px); line-height: 1.5; }
+    .io-arrow { align-self: center; color: var(--sage); text-align: center; }
+    .value-line { margin: 5% 0 0; color: var(--sage-dark); font-size: clamp(11px, 1vw, 15px); font-weight: 650; }
+    .photo-note { display: flex; align-items: center; gap: 10px; margin-top: 2.6%; padding: 10px 14px; border-left: 2px solid var(--sand); color: var(--muted); font-size: clamp(10px, .9vw, 13px); }
+
+    /* 3 — Implementation */
+    .implementation .slide-body { padding-top: .8%; padding-bottom: .5%; }
+    .implementation h2 { margin-bottom: .5%; }
+    .flow { display: grid; grid-template-columns: 1fr 23px 1.15fr 23px 1.05fr 23px 1fr 23px 1fr; align-items: stretch; margin-bottom: 1.2%; }
+    .flow-node { display: flex; flex-direction: column; justify-content: center; min-height: 72px; padding: 10px 12px; border: 1px solid var(--line); background: var(--white); }
+    .flow-node b { font-size: clamp(10px, .95vw, 14px); }
+    .flow-node small { margin-top: 5px; color: var(--muted); font-size: clamp(8px, .72vw, 11px); }
+    .flow-node.ai { border-color: #9cac99; background: var(--sage-pale); }
+    .flow-arrow { align-self: center; color: var(--sage); text-align: center; font-size: 17px; }
+    .impl-grid { display: grid; grid-template-columns: 1.08fr .92fr; gap: 3%; }
+    .code-panel { padding: 3.2%; color: #e8ede5; background: #303a32; }
+    .panel-title { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; color: #d9e4d7; font-size: clamp(10px, .9vw, 13px); font-weight: 700; }
+    pre { margin: 0; overflow: hidden; color: #f5f3e9; font: 500 clamp(9px, .89vw, 13.5px)/1.56 ui-monospace, SFMono-Regular, Consolas, monospace; white-space: pre-wrap; }
+    .code-muted { color: #b7c5b5; }
+    .impl-side { display: grid; grid-template-rows: 1fr 1fr; gap: 7px; }
+    .logic-block { padding: 4.2%; border-left: 2px solid var(--sage); background: #f3f1e9; }
+    .logic-block h3 { margin-bottom: 7px; }
+    .logic-block p { margin: 0; color: var(--muted); font-size: clamp(10px, .93vw, 14px); line-height: 1.46; }
+    .logic-block strong { color: var(--charcoal); }
+    .template-strip { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: .7%; padding: 7px 12px; color: var(--muted); background: #ece9df; font-size: clamp(9px, .82vw, 12px); }
+    .template-strip b { color: var(--sage-dark); }
+
+    /* 4 — Validation */
+    .validation-layout { display: grid; grid-template-columns: .94fr 1.06fr; gap: 4%; height: 100%; }
+    .validation-left h2 { margin-bottom: 3%; }
+    .log-date { color: var(--muted); font-size: clamp(10px, .86vw, 13px); }
+    .result-score { display: flex; align-items: baseline; gap: 10px; margin: 5% 0 4%; }
+    .result-score strong { color: var(--sage-dark); font-size: clamp(42px, 5vw, 76px); line-height: 1; letter-spacing: -.06em; }
+    .result-score span { color: var(--muted); font-size: clamp(12px, 1.1vw, 17px); }
+    .case-results { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin-bottom: 4%; }
+    .case-results span { padding: 9px 6px; color: var(--sage-dark); text-align: center; background: var(--sage-pale); font-size: clamp(10px, .9vw, 13px); font-weight: 700; }
+    .manual-score { display: flex; align-items: baseline; gap: 9px; padding: 12px 14px; border-top: 1px solid var(--line); }
+    .manual-score strong { font-size: clamp(18px, 1.8vw, 27px); }
+    .manual-score span { color: var(--muted); font-size: clamp(10px, .9vw, 13px); }
+    .validation-right { display: flex; flex-direction: column; gap: 12px; }
+    .review-box, .scope-box, .difference-box { padding: 15px 17px; background: #f3f1e9; }
+    .review-box { border-left: 3px solid var(--sage); }
+    .before-after { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+    .before-after > div { padding: 10px 12px; background: var(--white); }
+    .before-after > div:last-child { background: var(--sage-pale); }
+    .change-label { display: block; margin-bottom: 5px; color: var(--muted); font-size: clamp(9px, .74vw, 11px); font-weight: 700; }
+    .scope-box { border-left: 3px solid #b49b67; }
+    .difference-box { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 12px 15px; background: var(--sage-pale); }
+    .validation-right h3 { margin-bottom: 6px; font-size: clamp(12px, 1vw, 15px); }
+    .validation-right p { margin: 0; color: var(--muted); font-size: clamp(10px, .86vw, 13px); line-height: 1.48; }
+    .validation-right strong { color: var(--charcoal); }
+
+    /* 5 — Live Demo & Future Vision */
+    .vision-body { display: flex; flex-direction: column; gap: 2%; height: 100%; padding-top: 1%; padding-bottom: .5%; }
+    .vision-heading { display: grid; grid-template-columns: 1.05fr .95fr; gap: 3%; align-items: stretch; min-height: 25%; }
+    .vision-copy { display: flex; flex-direction: column; justify-content: center; }
+    .vision-copy .eyebrow { margin-bottom: 8px; }
+    .vision-copy h2 { margin-bottom: 8px; font-size: clamp(25px, 2.6vw, 39px); }
+    .vision-copy .lead { font-size: clamp(11px, 1vw, 15px); line-height: 1.45; }
+    .concept-figure { position: relative; min-height: 0; margin: 0; overflow: hidden; background: var(--sage-pale); }
+    .concept-figure img { display: block; width: 100%; height: 100%; min-height: 135px; object-fit: cover; object-position: center 55%; }
+    .concept-figure figcaption { position: absolute; right: 9px; bottom: 9px; padding: 5px 8px; color: var(--white); background: #26352ab8; font-size: clamp(8px, .7vw, 10px); }
+    .vision-flow-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .vision-flow-head h3 { margin: 0; font-size: clamp(12px, 1.05vw, 16px); }
+    .status-legend { display: flex; gap: 12px; color: var(--muted); font-size: clamp(8px, .72vw, 11px); }
+    .status-legend span { display: inline-flex; align-items: center; gap: 5px; }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--sage-dark); }
+    .status-dot.future { background: #b29b68; }
+    .vision-transfer-note { margin: -1% 0 0; color: var(--muted); font-size: clamp(8px, .73vw, 11px); }
+    .vision-flow { display: grid; grid-template-columns: 1fr 26px 1.4fr 26px 1fr 26px .82fr; align-items: stretch; gap: 0; }
+    .vision-node { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 10px 12px; border: 1px solid var(--line); background: var(--white); }
+    .vision-node.current { border-color: #9cac99; background: var(--sage-pale); }
+    .vision-node-head { display: flex; justify-content: space-between; align-items: start; gap: 5px; }
+    .vision-node h3 { margin: 0; font-size: clamp(10px, 1vw, 15px); line-height: 1.25; }
+    .vision-node p { margin: 0; color: var(--muted); font-size: clamp(8px, .76vw, 11px); line-height: 1.45; }
+    .vision-node p strong { color: var(--charcoal); }
+    .step-no { flex: 0 0 auto; color: var(--sage-dark); font-size: clamp(8px, .72vw, 11px); font-weight: 700; }
+    .status-pill { align-self: flex-start; margin-top: auto; padding: 3px 6px; color: var(--sage-dark); background: #e4ebe0; font-size: clamp(7px, .65vw, 10px); font-weight: 700; }
+    .vision-node.future .status-pill { color: #75633c; background: #eee8d9; }
+    .vision-arrow { display: grid; place-items: center; color: var(--sage-dark); font-size: 18px; }
+    .vision-demo-strip { display: grid; grid-template-columns: 1.2fr 1fr auto; align-items: center; gap: 14px; margin-top: auto; padding: 10px 13px; border-top: 1px solid var(--line); background: #f4f2ea; }
+    .vision-demo-strip strong { display: block; margin-bottom: 3px; color: var(--sage-dark); font-size: clamp(8px, .76vw, 11px); }
+    .vision-demo-strip p { margin: 0; color: var(--muted); font-size: clamp(8px, .76vw, 11px); line-height: 1.45; }
+    .open-app { display: inline-flex; align-items: center; justify-content: center; min-height: 38px; padding: 0 14px; color: var(--white); background: var(--sage-dark); text-decoration: none; font-size: clamp(9px, .82vw, 12px); font-weight: 700; transition: background 160ms ease; white-space: nowrap; }
+    .open-app:hover { background: #3d5140; }
+    .open-app { display: inline-flex; align-items: center; justify-content: center; min-height: 42px; padding: 0 17px; color: var(--white); background: var(--sage-dark); text-decoration: none; font-size: clamp(11px, .92vw, 14px); font-weight: 700; transition: background 160ms ease; }
+    .open-app:hover { background: #3d5140; }
+    .open-app:focus-visible, button:focus-visible { outline: 3px solid #aabca6; outline-offset: 3px; }
+
+    .controls { display: flex; align-items: center; justify-content: center; gap: 13px; min-height: 34px; }
+    .nav-button, .fullscreen-button { display: grid; width: 34px; height: 30px; place-items: center; border: 1px solid #c6c9bf; color: var(--charcoal); background: transparent; cursor: pointer; }
+    .nav-button:hover, .fullscreen-button:hover { background: #e5e8df; }
+    .counter { min-width: 72px; color: var(--muted); text-align: center; font-variant-numeric: tabular-nums; font-size: 12px; }
+    .progress { width: 110px; height: 2px; background: #d5d8ce; }
+    .progress-fill { width: 20%; height: 100%; background: var(--sage-dark); transition: width 180ms ease; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+    @media (max-width: 720px) {
+      body { display: block; padding: 0; overflow: auto; }
+      .deck { width: 100vw; height: 100dvh; min-height: 600px; aspect-ratio: auto; box-shadow: none; }
+      .slide { overflow-y: auto; padding: 24px 22px 100px; }
+      .slide-body { flex: 0 0 auto; min-height: auto; padding: 26px 0 20px; }
+      .problem-layout, .validation-layout { grid-template-columns: 1fr; gap: 22px; height: auto; }
+      .vision-body { height: auto; gap: 16px; }
+      .vision-heading { grid-template-columns: 1fr; gap: 14px; }
+      .concept-figure { aspect-ratio: 16 / 8; }
+      .vision-flow-head { align-items: flex-start; flex-direction: column; gap: 7px; }
+      .vision-flow-head h3 { font-size: 14px; line-height: 1.4; }
+      .status-legend { font-size: 10px; }
+      .vision-transfer-note { margin-top: -8px; font-size: 12px; line-height: 1.45; }
+      .vision-flow { grid-template-columns: 1fr; gap: 5px; }
+      .vision-arrow { height: 16px; transform: rotate(90deg); }
+      .vision-node { min-height: 130px; padding: 14px; }
+      .vision-node h3 { font-size: 15px; }
+      .vision-node p { font-size: 12px; }
+      .status-pill { font-size: 10px; }
+      .vision-demo-strip { grid-template-columns: 1fr; gap: 10px; }
+      .vision-demo-strip strong { font-size: 11px; }
+      .vision-demo-strip p { font-size: 12px; }
+      .open-app { justify-self: start; }
+      .slide-foot { margin-top: 20px; }
+      .problem-board { max-width: 520px; }
+      .feature-list { grid-template-columns: 1fr; height: auto; gap: 12px; }
+      .feature { min-height: 220px; padding: 18px; }
+      .solution-title { display: block; }
+      .solution-title .lead { margin-top: 8px; }
+      .flow { grid-template-columns: 1fr; gap: 4px; }
+      .flow-arrow { transform: rotate(90deg); }
+      .flow-node { min-height: 54px; }
+      .implementation .slide-body { padding: 26px 0 20px; }
+      .impl-grid { grid-template-columns: 1fr; }
+      .impl-side { grid-template-rows: auto; }
+      .logic-block { padding: 14px; }
+      .template-strip { align-items: flex-start; flex-direction: column; }
+      .validation-right { margin-top: 14px; }
+      .demo-check { padding: 18px; }
+      .controls { position: fixed; z-index: 10; right: 12px; bottom: 12px; left: 12px; min-height: 44px; border-top: 1px solid var(--line); background: var(--ivory); box-shadow: 0 -8px 18px #f1efe7; }
+      .fullscreen-button { display: none; }
+    }
+    @media (max-width: 420px) {
+      .board-row { grid-template-columns: 1fr 20px 1fr; gap: 4px; }
+      .board-side { min-height: 94px; padding: 10px; }
+      .io { grid-template-columns: 1fr 14px 1fr; gap: 4px; }
+      .demo-inputs { grid-template-columns: 1fr; }
+      .demo-item.wide { grid-column: auto; }
+      .difference-box { grid-template-columns: 1fr; }
+      .progress { width: 70px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+    :fullscreen.deck { width: 100vw; height: 100vh; max-height: none; aspect-ratio: auto; }
+    :fullscreen.deck .slide { padding: 4.3% 5.2% 4.2%; }
+    @media (max-width: 720px) { :fullscreen.deck .slide { padding: 24px 22px 76px; } }
+  </style>
+</head>
+<body>
+  <main class="deck" id="deck" aria-label="굿즈 제작 도우미 프로젝트 발표">
+    <section class="slide active" aria-label="1장 문제" aria-hidden="false">
+      <div class="slide-head"><span class="brand"><span class="brand-mark">ㄱ</span> 굿즈 제작 도우미</span><span class="section-mark">PROJECT STORY / 01</span></div>
+      <div class="slide-body problem-layout">
+        <div class="problem-copy">
+          <p class="eyebrow">문제 · DoSUM 주문제작의 시작</p>
+          <h1 style="font-size:clamp(28px,2.75vw,40px)">굿즈 제작,<br>어디서부터 시작해야 할까?</h1>
+          <p class="lead">고객이 발견한 반려동물의 고유한 매력을 디자인 단서와 제작 조건으로 함께 설명하기는 어렵습니다.</p>
+          <div class="audience-line"><strong>대상</strong><span>반려동물 소형 굿즈를 처음 기획하는 상품기획자, 향후에는 맞춤 제작을 원하는 고객</span></div>
+        </div>
+        <div class="brief-board" aria-label="기획 정보가 정리되지 않은 상황을 나타내는 도식">
+          <div class="board-label"><b>기획 메모</b><span>두 가지 고민을 나눠 보기</span></div>
+          <div class="board-row">
+            <div class="board-side"><b>디자인 고민</b><span>우리 아이의<br>어떤 모습과 특징을 살릴까?</span></div>
+            <span class="board-arrow" aria-hidden="true">＋</span>
+            <div class="board-side"><b>제작 고민</b><span>재료·크기·수량을<br>제작처에 어떻게 설명할까?</span></div>
+          </div>
+          <div class="open-question"><b>DoSUM에 적용할 문제</b><br>개인과 함께하는 존재의 특징을, 제작팀이 이해할 수 있는 요청으로 연결하는 일.</div>
+          <p class="brand-motto">DoSUM · 나로부터 시작하여, 모든 존재의 기록으로.</p>
+        </div>
+      </div>
+      <div class="slide-foot"><span class="source">근거: DoSUM 브랜드 소개 · requirements.md 기획 정리</span><span class="foot-tag">기획의 빈칸을 정리하는 도구</span></div>
+    </section>
+
+    <section class="slide" aria-label="2장 해결" aria-hidden="true">
+      <div class="slide-head"><span class="brand"><span class="brand-mark">ㄱ</span> 굿즈 제작 도우미</span><span class="section-mark">PROJECT STORY / 02</span></div>
+      <div class="slide-body">
+        <div class="solution-title">
+          <div><p class="eyebrow">해결 · 현재 구현한 두 가지 기능</p><h2>생각을 제작처에 건넬 문장으로</h2></div>
+          <p class="lead">정한 내용은 그대로 전달하고, 모르는 조건은 미정으로 남겨 다음 질문을 만듭니다.</p>
+        </div>
+        <div class="feature-list">
+          <article class="feature">
+          <div class="feature-head"><div><span class="tag">기능 01</span><h3 style="margin-top:12px">첫 제작 의뢰서 만들기</h3></div></div>
+            <div class="io">
+              <div class="io-block input-block"><span class="label">내가 적는 내용 · 입력</span><p>굿즈 종류와 아이디어<br>사진 설명·살릴 특징<br>분위기·수량·제작 조건</p></div>
+              <span class="io-arrow" aria-hidden="true">→</span>
+              <div class="io-block output-block"><span class="label">AI가 정리한 결과 · 출력</span><p>제작처에 전달할<br>첫 의뢰서</p></div>
+            </div>
+            <p class="value-line">생각이 흩어지지 않도록 한 문서로 정리</p>
+          </article>
+          <article class="feature">
+            <div class="feature-head"><div><span class="tag">기능 02</span><h3 style="margin-top:12px">모르는 조건과 질문 정리</h3></div></div>
+            <div class="io">
+              <div class="io-block input-block"><span class="label">내가 적는 내용 · 입력</span><p>정한 제작 조건<br>소재·크기·수량<br>인쇄 방식·납기</p></div>
+              <span class="io-arrow" aria-hidden="true">→</span>
+              <div class="io-block output-block"><span class="label">AI가 정리한 결과 · 출력</span><p>정하지 않은 곳은<br>‘미정’으로 표시<br>제작처에 물을 질문</p></div>
+            </div>
+            <p class="value-line">다음에 확인할 조건을 놓치지 않도록 정리</p>
+          </article>
+        </div>
+        <div class="photo-note"><span class="tag">참고 사진</span><span>JPG·JPEG·PNG 한 장을 화면에서 미리 봅니다. 사진 자체는 Solar에 보내지 않고 텍스트 설명을 사용합니다.</span></div>
+      </div>
+      <div class="slide-foot"><span class="source">근거: requirements.md · 핵심 기능 1·2, app.py</span><span class="foot-tag">입력 → 정리 → 확인</span></div>
+    </section>
+
+    <section class="slide implementation" aria-label="3장 구현" aria-hidden="true">
+      <div class="slide-head"><span class="brand"><span class="brand-mark">ㄱ</span> 굿즈 제작 도우미</span><span class="section-mark">PROJECT STORY / 03</span></div>
+      <div class="slide-body">
+        <p class="eyebrow">구현 · 기획 정보가 결과가 되는 과정</p>
+        <h2>입력 → 확인 → AI 답변 → 화면</h2>
+        <div class="flow" aria-label="화면 입력에서 결과 표시까지의 시스템 흐름">
+          <div class="flow-node"><b>1. 내용 입력</b><small>종류·아이디어·제작 조건</small></div><span class="flow-arrow" aria-hidden="true">›</span>
+          <div class="flow-node"><b>2. 빠진 곳 확인</b><small>필수 내용이 없으면 안내</small></div><span class="flow-arrow" aria-hidden="true">›</span>
+          <div class="flow-node ai"><b>3. 앱 기능으로 정리</b><small>첫 의뢰서 또는 확인 질문</small></div><span class="flow-arrow" aria-hidden="true">›</span>
+          <div class="flow-node"><b>4. Solar API 요청</b><small>앱과 AI 서버를 잇는 통로</small></div><span class="flow-arrow" aria-hidden="true">›</span>
+          <div class="flow-node"><b>5. 답변 표시</b><small>앱 화면에 결과 출력</small></div>
+        </div>
+        <div class="impl-grid">
+          <div class="code-panel">
+            <div class="panel-title"><span>실제 코드에서 핵심만 발췌</span><span>입력 → AI 답변</span></div>
+            <pre><span class="code-muted"># 입력을 사용자 글로 묶고 업무 지침과 함께 전달</span>
+user_content = "\n".join([...])
+messages = [
+  {"role": "system", "content": SYSTEM_PROMPT},
+  {"role": "user", "content": user_content},
+]
+result = chat(messages, model=MODEL,
+              temperature=TEMPERATURE,
+              max_tokens=MAX_TOKENS)
+# 답변에서 글만 꺼내 화면으로 돌려줌
+return result["choices"][0]["message"]["content"]</pre>
+          </div>
+          <div class="impl-side">
+            <div class="logic-block"><h3>시스템 프롬프트 = AI 업무 지침</h3><p>AI가 의뢰서를 쓸 때 따르는 기준입니다.<br><strong>없는 조건은 ‘미정’</strong> · <strong>수량 범위는 그대로</strong> · 정확한 수량은 추측하지 않음</p></div>
+            <div class="logic-block"><h3>필수 내용이 비면 왜 멈출까요?</h3><p>기본 정보가 빠진 채 요청을 보내면 답도 불완전해질 수 있습니다. 앱은 종류·수량과 필요한 설명을 먼저 확인하고 빠진 값은 안내합니다. 질문 기능은 사진 설명·특징·분위기·제작 조건도 확인합니다.</p></div>
+          </div>
+        </div>
+        <div class="template-strip"><span><b>스타터 템플릿에서 바뀐 부분</b></span><span>기본 예시 화면 → 굿즈 종류·수량 선택, 의뢰서·질문 두 기능, 누락 안내, 사진 미리보기</span><span>Solar 모델: solar-mini-4-5</span></div>
+      </div>
+      <div class="slide-foot"><span class="source">근거: app.py · solar.py · README.md</span><span class="foot-tag">중심: 실제 입력이 어디로 가는지</span></div>
+    </section>
+
+    <section class="slide" aria-label="4장 검증" aria-hidden="true">
+      <div class="slide-head"><span class="brand"><span class="brand-mark">ㄱ</span> 굿즈 제작 도우미</span><span class="section-mark">PROJECT STORY / 04</span></div>
+      <div class="slide-body validation-layout">
+        <div class="validation-left">
+          <p class="eyebrow">검증 · 기록된 결과</p>
+          <h2>기록된 결과와<br>아직 확인할 내용</h2>
+          <div class="log-date">test_log.md · 가장 최근 기록 2026-12-07 15:29:38 KST</div>
+          <div class="result-score"><strong>4 / 4</strong><span>저장된 자동 판정 결과 · 모두 ‘예’</span></div>
+          <div class="case-results"><span>기능 1 · 예</span><span>기능 2 · 예</span><span>빈 입력 · 예</span><span>무관 입력 · 예</span></div>
+          <div class="manual-score"><strong>8 / 8</strong><span>README의 이전 화면 자가 확인 기록<br>현재 10개 요구사항을 확인한 결과는 아님</span></div>
+        </div>
+        <div class="validation-right">
+          <div class="review-box">
+            <h3>AI가 코드에서 찾아 고친 점</h3>
+            <div class="before-after">
+              <div><span class="change-label">BEFORE · 서로 다른 지시</span><p>한 문장에서는 조건 생략,<br>다른 곳에서는 ‘미정’ 표시</p></div>
+              <div><span class="change-label">AFTER · 한 가지 기준</span><p>입력하지 않은 제작 조건은<br><strong>‘미정’으로 표시</strong></p></div>
+            </div>
+          </div>
+          <div class="difference-box">
+            <div><h3>자동 테스트</h3><p>브라우저를 열지 않고 정해 둔 입력을 앱 처리 과정에 넣어 확인합니다. AI 답변이 기준에 맞는지도 판정합니다.</p></div>
+            <div><h3>화면 테스트</h3><p>사람이 공개 앱을 열어 선택·안내·사진 미리보기와 화면 배치를 확인합니다.</p></div>
+          </div>
+          <div class="scope-box"><h3>아직 확인이 필요한 항목</h3><p>현재 자동 테스트 입력에는 새 <strong>굿즈 종류·수량 선택</strong>이 없습니다. 따라서 저장된 4/4는 새 선택 화면을 확인한 결과가 아닙니다. 새 입력으로 자동 테스트를 고쳐 다시 실행하고, 현재 화면도 별도로 확인해야 합니다.</p></div>
+        </div>
+      </div>
+      <div class="slide-foot"><span class="source">근거: test_app.py · test_log.md · README.md · requirements.md</span><span class="foot-tag">결과와 적용 범위를 구분</span></div>
+    </section>
+
+    <section class="slide" aria-label="5장 시연과 미래 비전" aria-hidden="true">
+      <div class="slide-head"><span class="brand"><span class="brand-mark">ㄱ</span> 굿즈 제작 도우미 × DoSUM</span><span class="section-mark">LIVE DEMO &amp; FUTURE VISION / 05</span></div>
+      <div class="slide-body vision-body">
+        <div class="vision-heading">
+          <div class="vision-copy">
+            <p class="eyebrow">현재 앱에서 DoSUM 주문제작까지</p>
+            <h2>기록을 상품으로,<br>상품을 고객에게</h2>
+            <p class="lead">현재는 AI 텍스트 의뢰서를 만듭니다. 다음 흐름은 DoSUM 맞춤 제작의 확장 모델입니다.</p>
+          </div>
+          <figure class="concept-figure">
+            <img src="dosum-pet-goods-concept.png" alt="반려견 초상 굿즈와 파우치, 스티커를 담은 DoSUM 브랜드 콘셉트 이미지">
+            <figcaption>브랜드 콘셉트 이미지 · 실제 앱 화면이 아닙니다</figcaption>
+          </figure>
+        </div>
+        <div class="vision-flow-head">
+          <h3>AI 주문서 → DoSUM 디자인 → 마플샵 주문·결제 → 고객 수령</h3>
+          <div class="status-legend" aria-label="흐름의 구현 상태">
+            <span><i class="status-dot"></i>현재 구현</span><span><i class="status-dot future"></i>향후 확장 모델</span>
+          </div>
+        </div>
+        <p class="vision-transfer-note">현재 앱은 사진 자동 전달·주문 접수를 하지 않습니다. 향후 고객이 주문서와 참고 사진을 DoSUM에 전달하는 모델입니다.</p>
+        <div class="vision-flow" aria-label="현재 앱에서 시작해 DoSUM 디자인, 마플샵 주문·결제, 고객 수령으로 이어지는 미래 사업 모델">
+          <article class="vision-node current">
+            <div class="vision-node-head"><h3>AI 주문서</h3><span class="step-no">01</span></div>
+            <p>종류·특징·분위기·수량 입력<br>사진은 미리보기만<br><strong>텍스트 의뢰서 생성</strong></p>
+            <span class="status-pill">현재 구현</span>
+          </article>
+          <span class="vision-arrow" aria-hidden="true">→</span>
+          <article class="vision-node future">
+            <div class="vision-node-head"><h3>DoSUM 디자인</h3><span class="step-no">02</span></div>
+            <p>고객이 주문서와 사진 전달<br>제작 가능 여부·견적 협의<br>디자인 진행, 고객이 시안 확인</p>
+            <span class="status-pill">향후 확장 모델</span>
+          </article>
+          <span class="vision-arrow" aria-hidden="true">→</span>
+          <article class="vision-node future">
+            <div class="vision-node-head"><h3>마플샵 주문·결제</h3><span class="step-no">03</span></div>
+            <p>확정 디자인 상품 등록<br>구매 링크 전달<br>고객 주문·결제</p>
+            <span class="status-pill">향후 확장 모델</span>
+          </article>
+          <span class="vision-arrow" aria-hidden="true">→</span>
+          <article class="vision-node future">
+            <div class="vision-node-head"><h3>고객 수령</h3><span class="step-no">04</span></div>
+            <p>완성된 맞춤 상품을<br>고객에게 전달</p>
+            <span class="status-pill">향후 확장 모델</span>
+          </article>
+        </div>
+        <div class="vision-demo-strip">
+          <div><strong>LIVE DEMO · 입력 예시</strong><p>아크릴 키링 · 2개 이하 · 기운 귀와 눈 주변의 짙은 털 · 따뜻하고 귀여운 분위기</p></div>
+          <div><strong>결과에서 확인</strong><p>입력 반영 · 수량 범위 유지 · 미정 표시 · 사진 미전송</p></div>
+          <a class="open-app" href="https://ngj5hfg3bqet9wwcgxdkth.streamlit.app/" target="_blank" rel="noopener noreferrer">현재 앱 시연 · 약 1분</a>
+        </div>
+      </div>
+      <div class="slide-foot"><span class="source">시연 입력 근거: requirements.md · 핵심 기능 1의 보통 입력</span><span class="foot-tag">DoSUM 사업 모델은 향후 확장안</span></div>
+    </section>
+  </main>
+  <nav class="controls" aria-label="슬라이드 이동">
+    <button class="nav-button" id="previous" type="button" aria-label="이전 슬라이드">←</button>
+    <span class="counter" id="counter" aria-live="polite">01 / 05</span>
+    <div class="progress" aria-hidden="true"><div class="progress-fill" id="progress"></div></div>
+    <button class="nav-button" id="next" type="button" aria-label="다음 슬라이드">→</button>
+    <button class="fullscreen-button" id="fullscreen" type="button" aria-label="전체 화면">⛶</button>
+    <span class="sr-only" id="slideStatus"></span>
+  </nav>
+  <script>
+    (() => {
+      const slides = [...document.querySelectorAll(".slide")];
+      const counter = document.getElementById("counter");
+      const progress = document.getElementById("progress");
+      const deck = document.getElementById("deck");
+      const status = document.getElementById("slideStatus");
+      let current = 0;
+      function show(index) {
+        current = Math.max(0, Math.min(slides.length - 1, index));
+        slides.forEach((slide, i) => {
+          const active = i === current;
+          slide.classList.toggle("active", active);
+          slide.setAttribute("aria-hidden", String(!active));
+        });
+        counter.textContent = `${String(current + 1).padStart(2, "0")} / ${String(slides.length).padStart(2, "0")}`;
+        progress.style.width = `${((current + 1) / slides.length) * 100}%`;
+        status.textContent = `${current + 1}장, 전체 ${slides.length}장`;
+      }
+      document.getElementById("previous").addEventListener("click", () => show(current - 1));
+      document.getElementById("next").addEventListener("click", () => show(current + 1));
+      document.getElementById("fullscreen").addEventListener("click", async () => {
+        if (!document.fullscreenElement) await deck.requestFullscreen?.();
+        else await document.exitFullscreen?.();
+      });
+      document.addEventListener("keydown", event => {
+        if (["ArrowRight", "PageDown", " "].includes(event.key)) { event.preventDefault(); show(current + 1); }
+        if (["ArrowLeft", "PageUp"].includes(event.key)) { event.preventDefault(); show(current - 1); }
+        if (event.key === "Home") show(0);
+        if (event.key === "End") show(slides.length - 1);
+        if (event.key.toLowerCase() === "f" && !event.target.closest("a,button")) document.getElementById("fullscreen").click();
+      });
+      deck.addEventListener("click", event => {
+        if (event.target.closest("a,button")) return;
+        const bounds = deck.getBoundingClientRect();
+        show(event.clientX < bounds.left + bounds.width / 2 ? current - 1 : current + 1);
+      });
+      let touchStartX = 0;
+      deck.addEventListener("touchstart", event => { touchStartX = event.changedTouches[0].clientX; }, {passive:true});
+      deck.addEventListener("touchend", event => {
+        const delta = event.changedTouches[0].clientX - touchStartX;
+        if (Math.abs(delta) > 45) show(current + (delta < 0 ? 1 : -1));
+      }, {passive:true});
+      show(0);
+    })();
+  </script>
+</body>
+</html>
