@@ -8,7 +8,7 @@
 
 ## 공개 URL
 
-(배포한 뒤 앱 주소를 적습니다)
+https://ngj5hfg3bqet9wwcgxdkth.streamlit.app/
 
 ## 파일 안내
 
